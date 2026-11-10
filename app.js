@@ -51,7 +51,7 @@ function parseMoney(str) {
     s = s.replace(/\./g, '').replace(',', '.');
   } else if (lastDot > lastComma && lastComma !== -1) {
     s = s.replace(/,/g, '');
-  } else if (lastComma === -1 && (s.match(/\./g) || []).length > 1) {
+  } else if (lastComma === -1 && /^-?\d{1,3}(\.\d{3})+$/.test(s)) { // 2.200 = dois mil e duzentos
     s = s.replace(/\./g, '');
   }
   const n = Number(s);
