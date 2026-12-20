@@ -141,14 +141,14 @@ function alertsBanner() {
 }
 
 /** Confirmar pagamento (despesa) ou recebimento (receita): permite ajustar o valor real e a data. */
-function openBillPay(tx) {
+function openBillPay(tx, opts = {}) {
   const inc = tx.type === 'income';
   openModal(`
     <h2>${inc ? '💰 Confirmar recebimento' : '✅ Pagar conta'}</h2>
     <p class="muted" style="margin-top:-6px"><b>${esc(tx.description || catById(tx.categoryId).name)}</b> · ${inc ? 'previsto para' : 'vencimento'} ${fmtDate(tx.date)}</p>
     <div class="form-grid">
-      <label class="field"><span>${inc ? 'Valor recebido' : 'Valor pago'} (R$)</span><input class="amount-input" name="amount" inputmode="decimal" value="${centsToInput(tx.amount)}" required autocomplete="off"></label>
-      <label class="field"><span>${inc ? 'Data do recebimento' : 'Data do pagamento'}</span><input type="date" name="date" value="${todayISO()}" required></label>
+      <label class="field"><span>${inc ? 'Valor recebido' : 'Valor pago'} (R$)</span><input class="amount-input" name="amount" inputmode="decimal" value="${centsToInput(opts.amount || tx.amount)}" required autocomplete="off"></label>
+      <label class="field"><span>${inc ? 'Data do recebimento' : 'Data do pagamento'}</span><input type="date" name="date" value="${opts.date || todayISO()}" required></label>
     </div>
     <p class="muted" style="font-size:13px">${inc ? 'O valor entra no seu <b>saldo em conta</b>. Se o valor mudou (ex.: aumento, horas extras), corrija acima.' : 'O valor sai do seu <b>saldo em conta</b>.'}</p>
     <div class="modal-actions"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn primary" value="save">${inc ? 'Confirmar recebimento' : 'Confirmar pagamento'}</button></div>`,
@@ -159,6 +159,7 @@ function openBillPay(tx) {
     tx.paid = true;
     const date = fd.get('date');
     if (date !== tx.date) tx.paidDate = date; else delete tx.paidDate;
+    if (opts.note) tx.notes = [tx.notes, opts.note].filter(Boolean).join(' · ');
     save(); render(); toast(inc ? 'Recebimento confirmado 💰' : 'Conta paga ✅');
   }, () => setTimeout(() => { const el = $('[name="amount"]', modalForm); el.focus(); el.select(); }, 50));
 }
@@ -318,14 +319,14 @@ function openCardForm(card) {
   });
 }
 
-function openInvoicePay(key) {
+function openInvoicePay(key, opts = {}) {
   const inv = findInvoice(key);
   if (!inv) return;
   openModal(`
     <h2>💳 Pagar fatura ${esc(cardLabel(inv.card))}</h2>
     <p class="muted" style="margin-top:-6px">Vencimento: <b>${fmtDate(inv.dueISO)}</b> · ${inv.items.length} compra${inv.items.length === 1 ? '' : 's'}</p>
     <div class="stat" style="margin:6px 0 14px"><div class="label">Valor da fatura</div><div class="value neg">${money(inv.total)}</div></div>
-    <label class="field"><span>Data do pagamento</span><input type="date" name="date" value="${todayISO()}" required></label>
+    <label class="field"><span>Data do pagamento</span><input type="date" name="date" value="${opts.date || todayISO()}" required></label>
     <p class="muted" style="font-size:13px">O valor da fatura será descontado do seu <b>saldo em conta</b> nesta data.</p>
     <div class="modal-actions"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn primary" value="save">Confirmar pagamento</button></div>`,
   (action, fd) => {

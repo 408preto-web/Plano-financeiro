@@ -177,6 +177,7 @@ function quickBar() {
       <span class="quick-icon">⚡</span>
       <input id="quickInput" enterkeyhint="done" placeholder="Lançamento rápido — ex.: mercado 85,90 nubank" value="${esc(ui.quickText || '')}">
       <button class="btn primary" id="quickAdd">Adicionar</button>
+      <button type="button" class="btn" id="rcOpen" title="Importar comprovante">📎<span class="rc-label"> Comprovante</span></button>
     </form>
     <div id="quickPreview" class="quick-preview"></div>
     ${last ? `<div class="quick-last">✅ Lançado: <b>${esc(last.label)}</b> <button class="link-btn" id="quickUndo">Desfazer</button> <button class="link-btn" id="quickEditLast">Editar</button></div>` : ''}
@@ -225,6 +226,7 @@ function bindQuick(v) {
   };
   input.addEventListener('input', refresh);
   refresh();
+  $('#rcOpen', v)?.addEventListener('click', openReceiptFlow);
   $('#quickForm', v).addEventListener('submit', (e) => {
     e.preventDefault();
     const r = parseQuick(input.value);
