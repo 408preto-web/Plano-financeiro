@@ -369,3 +369,19 @@ button.chip { cursor: pointer; }
   .inbox-row { grid-template-columns: 44px 1fr; }
   .inbox-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* ---------- Importar comprovante ---------- */
+.rc-pick { display: flex; align-items: center; justify-content: center; width: 100%; margin: 8px 0; cursor: pointer; }
+.rc-loading { height: 10px; border-radius: 6px; background: color-mix(in srgb, var(--border) 70%, transparent); overflow: hidden; margin: 14px 0 8px; }
+.rc-bar { height: 100%; background: var(--primary); transition: width .3s; }
+.rc-found { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--primary) 8%, var(--surface)); margin-bottom: 10px; font-size: 15px; }
+.rc-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; max-height: 45vh; overflow: auto; }
+.rc-cand { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.rc-cand.best { border: 2px solid #15803d; background: color-mix(in srgb, #15803d 7%, var(--surface)); }
+.rc-main { display: grid; gap: 2px; min-width: 0; }
+.rc-main span { font-size: 13px; }
+.rc-why { color: #15803d; font-weight: 600; }
+.rc-amt { font-weight: 700; white-space: nowrap; }
+.rc-new { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--primary) 45%, var(--border)); margin-bottom: 10px; }
+.rc-new-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 600px) { .rc-label { display: none; } }
