@@ -1024,3 +1024,4 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 initSync();
 setView('dashboard');
+takeSharedFiles(); // comprovante compartilhado pelo menu do Android

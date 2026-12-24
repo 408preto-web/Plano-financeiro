@@ -282,3 +282,27 @@ function rcNew(info, paid) {
     $('#rcBack').addEventListener('click', () => rcPick(info));
   });
 }
+
+/* ---------- Compartilhado pelo Android (menu "Compartilhar" → Finanças) ---------- */
+let rcSharedBusy = false;
+async function takeSharedFiles() {
+  if (rcSharedBusy || !('caches' in window)) return;
+  if (new URLSearchParams(location.search).has('compartilhado')) history.replaceState(null, '', location.pathname);
+  try {
+    const c = await caches.open('plano-share'); const keys = await c.keys(); const files = [];
+    for (const k of keys) {
+      const ts = Number((k.url.match(/shared\/(\d+)-/) || [])[1]) || 0;
+      if (ts && Date.now() - ts > 30 * 60000) { await c.delete(k); continue; } // esquecido há mais de 30 min
+      const r = await c.match(k); const blob = await r.blob();
+      files.push(new File([blob], decodeURIComponent(r.headers.get('x-name') || 'comprovante'), { type: blob.type }));
+    }
+    if (!files.length) return;
+    rcSharedBusy = true;
+    const clear = async () => { for (const k of keys) await c.delete(k).catch(() => {}); rcSharedBusy = false; };
+    if (files.length > 1) toast(`Recebi ${files.length} arquivos — vou ler o primeiro`);
+    rcAnalyze(files[0]);
+    // apaga só quando terminar (marcou como paga, lançou ou cancelou)
+    const onClose = () => setTimeout(() => { if (!modal.open) { modal.removeEventListener('close', onClose); clear(); } }, 400);
+    modal.addEventListener('close', onClose);
+  } catch { rcSharedBusy = false; toast('Não consegui abrir o arquivo compartilhado'); }
+}
