@@ -294,6 +294,7 @@ function syncCardHtml() {
       <div class="row-actions mt">
         <button class="btn primary" id="syncLogin">Entrar</button>
         <button class="btn" id="syncSignup">Criar conta (primeira vez)</button>
+        <button class="btn" id="syncChangeProject">Trocar projeto do Supabase</button>
       </div></div>`;
   }
   const l = syncLabel();
@@ -305,6 +306,7 @@ function syncCardHtml() {
     <div class="row-actions">
       <button class="btn primary" id="syncNowBtn">Sincronizar agora</button>
       <button class="btn" id="syncLogout">Sair desta conta</button>
+      <button class="btn" id="syncChangeProject">Trocar projeto do Supabase</button>
     </div>
     <h3 style="font-size:15px;margin:18px 0 6px">📱 Conectar outro aparelho</h3>
     <p class="muted" style="font-size:13px;margin-top:0">Abra a câmera do celular e aponte para o QR code (ou envie o link para você mesmo).
@@ -396,6 +398,10 @@ function bindSyncCard(v) {
   $('#syncLogin', card)?.addEventListener('click', (e) => doAuth(signIn, e.target));
   $('#syncSignup', card)?.addEventListener('click', (e) => doAuth(signUp, e.target));
   $('#syncNowBtn', card)?.addEventListener('click', () => syncNow({ manual: true }));
+  $('#syncChangeProject', card)?.addEventListener('click', () => {
+    if (!confirm('Desligar deste projeto do Supabase para colar o endereço e a chave de outro? Os dados continuam salvos neste aparelho.')) return;
+    signOut(); setSyncCfg(null); sync.status = 'off'; sync.message = ''; updateSyncBadge(); render();
+  });
   $('#syncLogout', card)?.addEventListener('click', () => {
     if (!confirm('Sair da conta neste aparelho? Os dados continuam salvos aqui e na nuvem.')) return;
     signOut(); render();
